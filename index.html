@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StreetStyle — Tienda</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================
+       PALETA / RESET
+       ========================== */
+    :root{
+      --bg:#0b0b0b;
+      --panel:#0f0f10;
+      --white:#ffffff;
+      --black:#000000;
+      --neon-yellow:#FFD400;
+      --glass: rgba(255,255,255,0.04);
+      --container:1200px;
+      --card:#111215;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Open Sans',system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#0b0b0b 0%, #0f0f10 100%);color:var(--white)}
+    a{color:inherit}
+    .wrap{max-width:var(--container);margin:0 auto;padding:0 20px}
+
+    /* ==========================
+       HEADER
+       ========================== */
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;position:sticky;top:0;z-index:40;background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.25));backdrop-filter: blur(6px);}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-family:'Montserrat',sans-serif;font-size:22px;letter-spacing:0.6px}
+    .logo svg{width:46px;height:46px}
+    .nav-list{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-family:'Open Sans';font-weight:600}
+    .nav-list a{color:var(--white);text-decoration:none;font-size:15px;opacity:0.95}
+    .nav-list a:hover{color:var(--neon-yellow)}
+    .actions{display:flex;align-items:center;gap:12px}
+    .icon-btn{width:44px;height:44px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,255,255,0.04);cursor:pointer;position:relative}
+    .cart-count{position:absolute;top:-6px;right:-6px;background:var(--neon-yellow);color:#000;border-radius:12px;padding:2px 6px;font-weight:700;font-size:12px}
+
+    /* ==========================
+       HERO
+       ========================== */
+    .hero{min-height:54vh;display:grid;align-items:center;border-radius:8px;overflow:hidden;margin:22px 0;position:relative}
+    .hero .texture{background-image:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.65)), url('https://images.unsplash.com/photo-1526632088733-6e28fef9b1e8?q=80&w=1600&auto=format&fit=crop&sat=-100');background-size:cover;background-position:center;padding:52px;border-radius:10px;display:flex;align-items:center}
+    .hero h1{font-family:'Montserrat',sans-serif;font-weight:800;font-size:48px;margin:0 0 12px;line-height:0.95;color:var(--white)}
+    .hero p{font-size:18px;margin:0 0 18px;opacity:0.95}
+    .cta{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:10px;font-weight:700;background:var(--neon-yellow);color:#000;border:none;cursor:pointer}
+
+    /* ==========================
+       CATEGORIES + PRODUCTS
+       ========================== */
+    .section-title{font-family:'Montserrat';font-size:20px;margin:6px 0 14px}
+    .controls-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    #categoria{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px}
+    #productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:8px 0 30px}
+    .producto{border-radius:10px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,#fff,#f7f7f7);color:var(--black);display:flex;flex-direction:column}
+    .producto img{width:100%;height:240px;object-fit:cover;display:block;background:#eee}
+    .product-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .product-body h4{margin:0;font-size:16px;font-weight:700}
+    .price{font-weight:800}
+    .product .controls{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .add-btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .add-btn.primary{background:var(--neon-yellow);color:#000}
+    .fav{background:transparent;border:none;cursor:pointer;font-size:18px}
+
+    /* ==========================
+       CARRO / SIDEBAR
+       ========================== */
+    .carrito{background:var(--panel);padding:18px;border-radius:12px;margin-top:26px;border:1px solid rgba(255,255,255,0.02)}
+    #lista-carrito{list-style:none;padding:0;margin:10px 0 0}
+    #lista-carrito li{background:var(--card);border:1px solid rgba(255,255,255,0.03);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--white);border-radius:6px;padding:6px 8px;cursor:pointer}
+    .remove{background:var(--neon-yellow);color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer}
+    .totales p{margin:6px 0;color:var(--white)} .totales .total{font-size:18px;font-weight:800}
+    .acciones{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    .vaciar{background:transparent;color:var(--neon-yellow);border:1px solid rgba(255,212,0,0.14);padding:10px 12px;border-radius:8px;cursor:pointer}
+    .finalizar{background:var(--neon-yellow);color:#000;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .pago{margin-top:16px;background:var(--card);padding:12px;border-radius:10px;color:var(--white)}
+
+    /* ==========================
+       FOOTER
+       ========================== */
+    footer{margin-top:42px;padding:36px 0;color:var(--white);opacity:0.9}
+    .footer-grid{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+    /* ==========================
+       RESPONSIVE
+       ========================== */
+    @media (max-width:900px){
+      .nav-list{display:none}
+      .hero h1{font-size:36px}
+      .hero{min-height:46vh}
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap" role="banner">
+    <div class="logo" aria-label="Logo StreetStyle">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+        <rect width="100" height="100" rx="18" fill="#0b0b0b" stroke="#FFD400" stroke-width="6"/>
+        <path d="M22 72 L44 28 L66 72 Z" fill="#FFD400"/>
+      </svg>
+      <span>StreetStyle</span>
+    </div>
+
+    <nav aria-label="Navegación principal">
+      <ul class="nav-list" role="list">
+        <li><a href="#categorias">Categorías</a></li>
+        <li><a href="#productos">Productos</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" id="cartBtn" aria-label="Ver carrito" title="Ver carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="neon" aria-hidden="true">
+          <path d="M6 6h15l-1.5 9h-12L4 2H2" stroke="#FFD400" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn" id="userBtn" aria-label="Cuenta" title="Cuenta">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="neon" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#FFD400" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="7" r="4" stroke="#FFD400" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="texture">
+        <div class="hero-content">
+          <h1 id="hero-title">Ropa urbana creada para moverte</h1>
+          <p>StreetStyle — Comodidad, actitud y diseño. Descubre prendas que hablan tu lenguaje y acompañan tu ritmo.</p>
+          <div>
+            <button class="cta" id="exploreBtn">Explorar Colección</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORÍAS + FILTRO Y ACCIONES -->
+    <section id="categorias" aria-labelledby="categorias-title">
+      <h3 id="categorias-title" class="section-title">Catálogo</h3>
+      <div class="controls-row" role="region" aria-label="Controles de catálogo">
+        <label for="categoria" style="margin-right:6px">Filtrar por categoría:</label>
+        <select id="categoria" name="categoria" aria-label="Filtrar por categoría">
+          <option value="todos">Todos</option>
+          <!-- Las categorías se llenan dinámicamente a partir del dataset -->
+        </select>
+
+        <button id="btn-reset-filtro" class="cta" style="background:transparent;color:var(--neon-yellow);border:1px solid rgba(255,212,0,0.12);padding:6px 10px;border-radius:8px;">Limpiar filtro</button>
+      </div>
+
+      <!-- Productos -->
+      <section id="productos" aria-live="polite" aria-busy="false" tabindex="-1"></section>
+
+      <!-- Mensaje de ayuda si no hay productos -->
+      <div id="hints-vacios" style="margin-top:16px;display:none;background:#111215;border:1px dashed rgba(255,255,255,0.04);padding:12px;border-radius:8px;color:var(--white);"></div>
+    </section>
+
+    <!-- CARRITO (sección visual en la misma página) -->
+    <aside class="carrito" aria-label="Carrito de compras" id="carrito-panel">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito" aria-live="polite"></ul>
+
+      <div class="totales" aria-hidden="false">
+        <p>Subtotal: <strong id="subtotal-text">$0.00</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0.00</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0.00</strong></p>
+        <p class="total">Total: <strong id="total-text">$0.00</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar" type="button">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar" type="button">✅ Finalizar</button>
+      </div>
+
+      <div class="pago" aria-label="Pago">
+        <h3>💳 Método de pago</h3>
+        <!-- PayPal se muestra solo cuando total > 0 -->
+        <div id="paypal-button-container" style="margin-top:10px; display:none;"></div>
+        <p style="opacity:0.85;margin-top:10px">⚠️ Sandbox: Client ID de pruebas (sb) está activo. Cambia por tu Client ID cuando vayas a producción.</p>
+      </div>
+    </aside>
+
+    <!-- Contacto / Footer simple -->
+    <section id="contacto" style="margin-top:28px;color:rgba(255,255,255,0.9)">
+      <h3 class="section-title">Contacto</h3>
+      <p>¿Dudas? Escríbenos a contacto@streetstyle.tienda (ejemplo).</p>
+    </section>
+
+  </main>
+
+  <footer class="wrap" role="contentinfo">
+    <div class="footer-grid">
+      <div class="brand-small">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" style="width:36px;height:36px">
+          <rect width="100" height="100" rx="18" fill="#0b0b0b" stroke="#FFD400" stroke-width="6"/>
+          <path d="M22 72 L44 28 L66 72 Z" fill="#FFD400"/>
+        </svg>
+        <strong>StreetStyle</strong>
+      </div>
+      <div style="opacity:0.8">© <span id="year"></span> StreetStyle — Hecho con ❤️</div>
+    </div>
+  </footer>
+
+  <!-- PayPal SDK (sandbox). Cambia client-id cuando publiques -->
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD&components=buttons,funding-eligibility"></script>
+
+  <script>
+    /**
+     * CONFIG y DATASET (edita a tu gusto)
+     */
+    const MONEDA   = 'USD';        // Usamos USD para compatibilidad PayPal sandbox
+    const LOCALE   = 'es-CO';
+    const TAX_RATE = 0.00;         // 0.19 -> 19% IVA ejemplo
+    const DESCUENTO = 0.00;       // Valor fijo de descuento (ej: cupón)
+
+    // Dataset de muestra - moda urbana (StreetStyle)
+    // Cada producto: id (único), nombre, precio (Number), categoria, img (URL)
+    const productos = [
+      { id: 101, nombre: "Camiseta Oversize 'Neon'", precio: 29.99, categoria: "Camisetas", img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop" },
+      { id: 102, nombre: "Hoodie 'Block Yellow'", precio: 59.90, categoria: "Sudaderas", img: "https://www.uncolor.com.co/wp-content/uploads/2025/07/photo_32_2025-07-02_11-31-14.jpg" },
+      { id: 103, nombre: "Zapatillas 'Runner X'", precio: 89.50, categoria: "Zapatillas", img: "https://cdn.shopify.com/s/files/1/0271/4196/3853/files/oversize-hoodie-peach-latte-peach-latte-straight-outta-cotton-4053994.jpg?v=1751992835" },
+      { id: 104, nombre: "Gorra 'Street 5'", precio: 19.00, categoria: "Accesorios", img: "https://images.unsplash.com/photo-1530018607914-19b4f4e4a8b3?q=80&w=1200&auto=format&fit=crop" },
+      { id: 105, nombre: "Pantalón Cargo 'Flex'", precio: 49.99, categoria: "Pantalones", img: "https://acdn-us.mitiendanube.com/stores/001/210/943/products/7f8661b9-6ebe-4391-87e5-8573776c32991-2051864b4e2e2b35dd16873116319127-640-0.jpeg" },
+      { id: 106, nombre: "Camiseta 'Logo Minimal'", precio: 24.50, categoria: "Camisetas", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBGAIpTnbrSvEGUFL4TvUhwti2O8CTsEY2HQ&s" },
+      { id: 107, nombre: "Chaqueta 'Wind Shield'", precio: 79.00, categoria: "Chaquetas", img: "https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?q=80&w=1200&auto=format&fit=crop" },
+      { id: 108, nombre: "Calcetines 'Two Tone'", precio: 9.99, categoria: "Accesorios", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRRXYTC0fXzUPovIWHLemyXrsQXxhK2kAZZQ&s" },
+      { id: 109, nombre: "Sudadera 'Zip Retro'", precio: 54.99, categoria: "Sudaderas", img: "https://images.unsplash.com/photo-1520975698519-8a56b1f1fb55?q=80&w=1200&auto=format&fit=crop" },
+      { id: 110, nombre: "Mochila 'Urban Pack'", precio: 39.99, categoria: "Accesorios", img: "https://images.unsplash.com/photo-1520975698519-8a56b1f1fb55?q=80&w=1200&auto=format&fit=crop" }
+    ];
+
+    /**
+     * SELECTORES y ESTADO
+     */
+    const el = {
+      contProds: document.getElementById('productos'),
+      lista: document.getElementById('lista-carrito'),
+      subtotal: document.getElementById('subtotal-text'),
+      impuestos: document.getElementById('impuestos-text'),
+      descuento: document.getElementById('descuento-text'),
+      total: document.getElementById('total-text'),
+      cantidad: document.getElementById('cantidad-carrito'),
+      select: document.getElementById('categoria'),
+      btnVaciar: document.getElementById('btn-vaciar'),
+      btnFinal: document.getElementById('btn-finalizar'),
+      paypal: document.getElementById('paypal-button-container'),
+      hints: document.getElementById('hints-vacios'),
+      cartCount: document.getElementById('cartCount'),
+      cartBtn: document.getElementById('cartBtn'),
+      exploreBtn: document.getElementById('exploreBtn'),
+      resetFilter: document.getElementById('btn-reset-filtro')
+    };
+
+    const money = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: MONEDA });
+
+    let carrito = new Map();
+
+    /**
+     * UTIL: persistencia
+     */
+    function persist(){ localStorage.setItem('carrito', JSON.stringify(Array.from(carrito.entries()))); }
+    function load(){ const data = localStorage.getItem('carrito'); if (data) carrito = new Map(JSON.parse(data)); }
+
+    /**
+     * RENDER: categorías (únicas)
+     */
+    function llenarCategorias(){
+      const cats = Array.from(new Set(productos.map(p=>p.categoria))).sort();
+      // limpiar opciones excepto "todos"
+      el.select.innerHTML = '<option value="todos">Todos</option>';
+      cats.forEach(c=>{
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        el.select.appendChild(opt);
+      });
+    }
+
+    /**
+     * RENDER: productos (lista)
+     */
+    function renderProductos(lista){
+      el.contProds.setAttribute('aria-busy','true');
+      el.contProds.innerHTML = '';
+
+      if(!Array.isArray(lista) || lista.length === 0){
+        el.hints.style.display = 'block';
+        el.hints.innerHTML =
+          '👋 Aún no hay productos para mostrar en esta categoría. Puedes editar el array <code>productos</code> en el script para añadir más.';
+        el.contProds.setAttribute('aria-busy','false');
+        return;
+      } else {
+        el.hints.style.display = 'none';
+      }
+
+      lista.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'producto';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}" loading="lazy">
+          <div class="product-body">
+            <h4>${p.nombre}</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="price">${money.format(Number(p.precio||0))}</div>
+              <div style="font-size:13px;color:rgba(0,0,0,0.6)">${p.categoria}</div>
+            </div>
+            <div class="controls">
+              <button class="add-btn primary" data-add="${p.id}" aria-label="Agregar ${p.nombre} al carrito">Agregar</button>
+              <button class="fav" title="Agregar a favoritos" aria-pressed="false">☆</button>
+            </div>
+          </div>
+        `;
+        const img = card.querySelector('img');
+        img.addEventListener('error', ()=>{
+          img.src = 'https://via.placeholder.com/600x400?text=Imagen+no+disponible';
+          img.alt = p.nombre + ' (imagen no disponible)';
+        });
+        el.contProds.appendChild(card);
+      });
+
+      el.contProds.setAttribute('aria-busy','false');
+    }
+
+    /**
+     * FILTRADO
+     */
+    function filtrar(){
+      const sel = el.select.value;
+      const data = sel === 'todos' ? productos : productos.filter(p => String(p.categoria) === sel);
+      renderProductos(data);
+      localStorage.setItem('filtro_categoria', sel);
+    }
+    function cargarFiltro(){
+      const f = localStorage.getItem('filtro_categoria');
+      if (f) el.select.value = f;
+    }
+
+    /**
+     * TOTALES
+     */
+    function totales(){
+      const subtotal = [...carrito.values()].reduce((a,i)=> a + Number(i.precio||0)*Number(i.cantidad||0), 0);
+      const desc = Math.min(DESCUENTO, subtotal);
+      const base = subtotal - desc;
+      const impuestos = +(base * TAX_RATE).toFixed(2);
+      const total = +(base + impuestos).toFixed(2);
+      const cantidad = [...carrito.values()].reduce((a,i)=> a + Number(i.cantidad||0), 0);
+      return { subtotal, descuento: desc, impuestos, total, cantidad };
+    }
+
+    /**
+     * PINTAR CARRITO
+     */
+    let paypalRenderedTotal = null;
+    function pintarCarrito(){
+      el.lista.innerHTML = '';
+      carrito.forEach(it=>{
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div style="flex:1">
+            <strong style="display:block">${it.nombre}</strong>
+            <small style="opacity:.8">${money.format(it.precio)} each</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="qty" aria-label="Cantidad de ${it.nombre}">
+              <button aria-label="Disminuir" data-dec="${it.id}">−</button>
+              <span>${it.cantidad}</span>
+              <button aria-label="Aumentar" data-inc="${it.id}">+</button>
+            </div>
+            <button class="remove" aria-label="Eliminar ${it.nombre}" data-del="${it.id}">❌</button>
+          </div>
+        `;
+        el.lista.appendChild(li);
+      });
+
+      const {subtotal,descuento,impuestos,total,cantidad} = totales();
+      el.subtotal.textContent  = money.format(subtotal);
+      el.descuento.textContent = money.format(descuento);
+      el.impuestos.textContent = money.format(impuestos);
+      el.total.textContent     = money.format(total);
+      el.cantidad.textContent  = cantidad;
+      el.cartCount.textContent = cantidad;
+      el.cartCount.style.display = cantidad > 0 ? 'inline-block' : 'none';
+
+      el.paypal.style.display = total > 0 ? 'block' : 'none';
+      renderPayPal(total);
+    }
+
+    /**
+     * OPERACIONES DEL CARRITO
+     */
+    function add(id){
+      const p = productos.find(x=> x.id === id);
+      if(!p){ return alert('Producto no encontrado. Revisa el array "productos".'); }
+      const it = carrito.get(String(id));
+      if (it) it.cantidad++;
+      else carrito.set(String(id), { id: String(p.id), nombre: p.nombre, precio: p.precio, cantidad: 1 });
+      persist(); pintarCarrito();
+    }
+    function dec(id){
+      const key = String(id);
+      const it = carrito.get(key); if(!it) return;
+      it.cantidad--;
+      if (it.cantidad <= 0) carrito.delete(key);
+      persist(); pintarCarrito();
+    }
+    function del(id){ carrito.delete(String(id)); persist(); pintarCarrito(); }
+
+    /**
+     * RENDER PayPal (sandbox)
+     */
+    function renderPayPal(total){
+      if(!window.paypal) return;
+      // Si total <= 0, limpiar y salir
+      if(total <= 0){ paypalRenderedTotal = null; el.paypal.innerHTML = ''; return; }
+      // Evitar re-render innecesario
+      if(paypalRenderedTotal === total && el.paypal.childElementCount > 0) return;
+      paypalRenderedTotal = total;
+      el.paypal.innerHTML = '';
+      paypal.Buttons({
+        style: { layout: 'vertical', color: 'gold' },
+        createOrder: (data, actions) => {
+          return actions.order.create({
+            purchase_units: [{
+              amount: { value: total.toFixed(2), currency_code: MONEDA }
+            }]
+          });
+        },
+        onApprove: (data, actions) => {
+          return actions.order.capture().then(details => {
+            alert(`¡Gracias ${details?.payer?.name?.given_name || 'cliente'}! Pago aprobado (sandbox).`);
+            carrito.clear(); persist(); pintarCarrito();
+          });
+        },
+        onError: (err) => {
+          console.error('PayPal error', err);
+          alert('Error con el pago. Reintenta más tarde.');
+        }
+      }).render('#paypal-button-container');
+    }
+
+    /**
+     * EVENTOS (delegación)
+     */
+    document.addEventListener('click', (e)=>{
+      const addBtn = e.target.closest('[data-add]');
+      if(addBtn){ add(Number(addBtn.dataset.add)); return; }
+      const incBtn = e.target.closest('[data-inc]');
+      if(incBtn){ add(Number(incBtn.dataset.inc)); return; }
+      const decBtn = e.target.closest('[data-dec]');
+      if(decBtn){ dec(Number(decBtn.dataset.dec)); return; }
+      const delBtn = e.target.closest('[data-del]');
+      if(delBtn){ del(Number(delBtn.dataset.del)); return; }
+
+      // Favoritos visual
+      const favBtn = e.target.closest('.fav');
+      if(favBtn){
+        const pressed = favBtn.getAttribute('aria-pressed') === 'true';
+        favBtn.setAttribute('aria-pressed', String(!pressed));
+        favBtn.textContent = pressed ? '☆' : '★';
+      }
+    });
+
+    el.select.addEventListener('change', filtrar);
+    el.btnVaciar.addEventListener('click', ()=>{ if(confirm('¿Vaciar carrito?')){ carrito.clear(); persist(); pintarCarrito(); }});
+    el.btnFinal.addEventListener('click', ()=>{
+      if(carrito.size === 0) return alert('Carrito vacío.');
+      alert('Pedido confirmado (simulado). Gracias por comprar en StreetStyle.');
+      carrito.clear(); persist(); pintarCarrito();
+    });
+
+    el.cartBtn.addEventListener('click', ()=> {
+      // En esta versión simple desplazamos la vista a la sección carrito
+      document.getElementById('carrito-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    el.exploreBtn.addEventListener('click', ()=> {
+      document.getElementById('categorias').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    el.resetFilter.addEventListener('click', ()=>{
+      el.select.value = 'todos';
+      filtrar();
+      localStorage.removeItem('filtro_categoria');
+    });
+
+    /**
+     * INIT
+     */
+    (function init(){
+      // año en footer
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // llenar categorias desde dataset
+      llenarCategorias();
+      cargarFiltro();
+      renderProductos(productos);
+
+      // cargar carrito persistido
+      load();
+      pintarCarrito();
+
+      // enfoque accesible
+      document.getElementById('main')?.focus({preventScroll:true});
+    })();
+  </script>
+</body>
+</html>
